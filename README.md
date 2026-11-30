@@ -1,6 +1,6 @@
 # Statecheck
 
-**[Try Statecheck free](https://leeoniisrael.github.io/statecheck/)** · No account needed.
+**[Try Statecheck free](https://www.leeonisrael.com/statecheck)** · No account needed.
 
 Statecheck is a signup simulator for product designers, engineers, and QA teams reviewing the same flow. A successful signup takes one click. When a signup is rejected, the form has to explain what happened, keep the selected profile, and give the person a way to finish. Statecheck makes that second click easy to test in a design review.
 

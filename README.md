@@ -1,5 +1,7 @@
 # Statecheck
 
+**[Try Statecheck free](https://leeoniisrael.github.io/statecheck/)** · No account needed.
+
 Statecheck is a signup simulator for product designers, engineers, and QA teams reviewing the same flow. A successful signup takes one click. When a signup is rejected, the form has to explain what happened, keep the selected profile, and give the person a way to finish. Statecheck makes that second click easy to test in a design review.
 
 ![A signup rejection in Statecheck. The selected profile is intact, the retry button has focus, and the trace shows the simulated 409.](docs/screenshots/pages-desktop-rejected.png)
@@ -31,7 +33,7 @@ For the HTTP lab, run `npm run dev` and open the URL Vite prints. To serve its p
 
 ### Browser demo distribution
 
-`npm run build:pages` writes the complete site to `dist-pages/`, including local fonts and their license notices. The prepared `gh-pages` branch contains those files at its root. Its intended Pages source is **Deploy from a branch → gh-pages → /(root)**. There is no custom Actions workflow. The project path `/statecheck/` has been verified locally. Public availability is pending.
+`npm run build:pages` writes the complete site to `dist-pages/`, including local fonts and their license notices. The prepared `gh-pages` branch contains those files at its root. Its intended Pages source is **Deploy from a branch → gh-pages → /(root)**. There is no custom Actions workflow. The project path `/statecheck/` has been verified locally.
 
 Visitors need no account. The browser demo has no backend, API keys, or per-signup compute charge. GitHub Free includes Pages for public repositories, subject to its hosting limits. [GitHub Pages availability](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages) · [Usage limits](https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits)
 

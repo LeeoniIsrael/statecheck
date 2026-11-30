@@ -1,0 +1,11 @@
+node_modules/
+dist/
+dist-pages/
+.output/
+.tanstack/
+.vite/
+test-results/
+playwright-report/
+.env*
+*.log
+.DS_Store

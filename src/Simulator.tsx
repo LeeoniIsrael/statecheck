@@ -5,7 +5,7 @@ import { identities, scenarios, type Scenario, type Identity, type Phase, type R
 
 type Trace = { at: number; label: string; code?: 201 | 409; tone: 'neutral' | 'good' | 'warn' | 'bad' }
 const badge: Record<Phase, string> = { idle: 'Ready', pending: 'Pending', rejected: 'Rejected', failed: 'Interrupted', success: 'Success' }
-const action: Record<Phase, string> = { idle: 'Create workspace', pending: 'Creating workspace…', rejected: 'Retry signup', failed: 'Retry signup', success: 'Run again' }
+const action: Record<Phase, string> = { idle: 'Try demo signup', pending: 'Trying signup…', rejected: 'Retry signup', failed: 'Retry signup', success: 'Start over' }
 
 function PaperStack() {
   return <div className="paper-stack" aria-hidden="true"><i /><i /><i><b /></i></div>
@@ -19,7 +19,7 @@ type SimulatorProps = { runtime: 'http' | 'browser'; runSignup: RunSignup }
 
 export function Simulator({ runtime, runSignup }: SimulatorProps) {
   const inBrowser = runtime === 'browser'
-  const [scenario, setScenario] = useState<Scenario>('normal')
+  const [scenario, setScenario] = useState<Scenario>('reject')
   const [identity, setIdentity] = useState<Identity>('robin')
   const [phase, setPhase] = useState<Phase>('idle')
   const [trace, setTrace] = useState<Trace[]>([])
@@ -86,11 +86,11 @@ export function Simulator({ runtime, runSignup }: SimulatorProps) {
 
   const waiting = inBrowser ? 'Simulating a response.' : 'Waiting for the server.'
   const statusMessage = {
-    idle: '',
+    idle: mode.prompt,
     pending: scenario === 'slow' ? waiting + ' This takes about 3 seconds.' : waiting,
-    rejected: inBrowser ? 'Simulated rejection. Your profile is still here. Try again.' : 'The server rejected this signup. Your profile is still here. Try again.',
+    rejected: `Signup rejected as planned. ${profile.name}’s details are still here for the retry.`,
     failed: inBrowser ? 'The simulation was interrupted. You can retry with this profile.' : 'The server did not respond. Your details are ready to retry.',
-    success: inBrowser ? 'Signup accepted in this browser simulation.' : 'Signup accepted on the local server.',
+    success: wasRejected.current ? 'The retry used the same name and email. Nothing had to be entered again.' : 'The sample signup was accepted. No real account was created.',
   }[phase]
 
   return <>
@@ -101,15 +101,45 @@ export function Simulator({ runtime, runSignup }: SimulatorProps) {
     </div></header>
     <main className="wrap" id="simulator">
       <div className="hero">
-        <div className="hero-copy"><div className="eyebrow"><span />Signup simulator</div>
-          <h1>Signup under pressure<span>.</span></h1>
-          <p>A failed signup shouldn’t cost someone their work.<br className="wide-break" /> Choose a response, then try the form.</p>
+        <div className="hero-copy"><div className="eyebrow"><span />Interactive signup demo</div>
+          <h1>What if signup fails<span>?</span></h1>
+          <p>Try the signup below with a sample profile. No real account is created.</p>
         </div>
         <div className="plot"><SignalPlot scenario={scenario} /><span className="plot-label"><i />Response profile <b>/</b> {mode.short}</span></div>
       </div>
       <div className="workbench">
+        <section className="preview panel" aria-labelledby="preview-heading">
+          <div className="panel-head"><h2 id="preview-heading"><Icon name="window" />Signup demo</h2><span className={'state-pill ' + phase}><i />{badge[phase]}</span></div>
+          <div className={'stage ' + phase} data-speed={scenario === 'slow' ? 'slow' : 'normal'}>
+            <div className="signup">
+              <div className="art-wrap"><PaperStack /></div>
+              <FolioBrand />
+              <h3>{phase === 'success' ? 'Demo signup complete.' : 'Create a workspace'}</h3>
+              {phase === 'success' && <p className="card-intro">{profile.name}’s demo workspace is ready.</p>}
+              <form onSubmit={submit}>
+                {phase !== 'success' && <div className="fields">
+                  <label htmlFor="profile">Sample profile</label>
+                  <div className="select-wrap"><select id="profile" aria-describedby="sample-email" value={identity} disabled={pending}
+                    onChange={event => { reset(); setIdentity(event.target.value as Identity) }}>
+                    {Object.entries(identities).map(([id, item]) => <option key={id} value={id}>{item.name}</option>)}
+                  </select><Icon name="chevron" size={16} /></div>
+                  <p className="sample-email" id="sample-email">
+                    <span className="sr-only">Sample email: </span>{profile.email}
+                  </p>
+                </div>}
+                <div className={'feedback ' + phase} role="status" aria-live="polite" aria-atomic="true">
+                  {phase !== 'idle' && <Icon name={phase === 'success' ? 'check' : pending ? 'clock' : 'reject'} size={17} />}<span>{statusMessage}</span>
+                </div>
+                <button id="try-signup" ref={primary} className="primary" type="submit" disabled={!ready} aria-disabled={pending || !ready}>
+                  {action[phase]}{pending ? <span aria-hidden="true" className="spinner" /> : <Icon name={phase === 'success' || phase === 'rejected' || phase === 'failed' ? 'reset' : 'arrow'} size={18} />}
+                </button>
+              </form>
+              <p className="privacy"><Icon name="shield" size={14} />No email is collected or sent.</p>
+            </div>
+          </div>
+        </section>
         <section className="controls panel" aria-labelledby="mode-heading">
-          <div className="panel-head"><h2 id="mode-heading"><Icon name="sliders" />Response mode</h2>
+          <div className="panel-head"><h2 id="mode-heading"><Icon name="sliders" />Change the response</h2>
             <span className="runtime-label">{inBrowser ? 'Browser simulation' : 'Local HTTP'}</span></div>
           <fieldset className="options"><legend className="sr-only">Choose a simulated server response</legend>
             {scenarios.map(item => <label className={'option ' + item.id} key={item.id}>
@@ -120,44 +150,18 @@ export function Simulator({ runtime, runSignup }: SimulatorProps) {
               <span className="radio-dot" aria-hidden="true" />
             </label>)}
           </fieldset>
-          <div className="latency"><span><Icon name="clock" size={14} />Simulated latency</span><b>{mode.timing}</b></div>
-        </section>
-        <section className="preview panel" aria-labelledby="preview-heading">
-          <div className="panel-head"><h2 id="preview-heading"><Icon name="window" />Live preview</h2><span className={'state-pill ' + phase}><i />{badge[phase]}</span></div>
-          <div className={'stage ' + phase} data-speed={scenario === 'slow' ? 'slow' : 'normal'}>
-            <div className="signup">
-              <div className="art-wrap"><PaperStack /></div>
-              <FolioBrand />
-              <h3>{phase === 'success' ? 'You’re in.' : 'Create your workspace'}</h3>
-              <p className="card-intro">{phase === 'success' ? profile.name + '’s demo workspace is ready.' : 'Get started with a synthetic profile.'}</p>
-              <form onSubmit={submit}>
-                {phase !== 'success' && <div className="fields">
-                  <label htmlFor="profile">Demo profile</label>
-                  <div className="select-wrap"><select id="profile" value={identity} disabled={pending}
-                    onChange={event => { reset(); setIdentity(event.target.value as Identity) }}>
-                    {Object.entries(identities).map(([id, item]) => <option key={id} value={id}>{item.name}</option>)}
-                  </select><Icon name="chevron" size={16} /></div>
-                  <label htmlFor="email">Demo email</label>
-                  <div className="readonly-wrap"><input id="email" value={profile.email} readOnly autoComplete="off" /><Icon name="lock" size={14} /></div>
-                </div>}
-                <div className={'feedback ' + phase} role="status" aria-live="polite" aria-atomic="true">
-                  {statusMessage && <><Icon name={phase === 'success' ? 'check' : pending ? 'clock' : 'reject'} size={17} /><span>{statusMessage}</span></>}
-                </div>
-                <button ref={primary} className="primary" type="submit" disabled={!ready} aria-disabled={pending || !ready}>
-                  {action[phase]}{pending ? <span aria-hidden="true" className="spinner" /> : <Icon name={phase === 'success' || phase === 'rejected' || phase === 'failed' ? 'reset' : 'arrow'} size={18} />}
-                </button>
-              </form>
-              <p className="privacy"><Icon name="shield" size={14} />Demo only. No email is collected or sent.</p>
-            </div>
+          <div className="controls-foot">
+            <a href="#try-signup">Go to signup <span aria-hidden="true">↑</span></a>
+            <div className="latency"><span><Icon name="clock" size={14} />Response time</span><b>{mode.timing}</b></div>
           </div>
         </section>
         <section className="log panel" aria-labelledby="trace-heading">
-          <div className="panel-head"><h2 id="trace-heading"><Icon name="terminal" />Run trace</h2>
+          <div className="panel-head"><h2 id="trace-heading"><Icon name="terminal" />What happened</h2>
             <button type="button" className="reset" disabled={!trace.length} onClick={() => { reset(); primary.current?.focus({ preventScroll: true }) }}><Icon name="reset" size={13} />Reset</button></div>
           <ol className="events"><li><i /><span>Simulator ready</span><time>0 ms</time></li>
             {trace.map((event, index) => <li className={event.tone} key={index}><i /><span>{event.label}</span>{event.code && <code>{inBrowser ? 'Sim ' : ''}{event.code}</code>}<time>{event.at.toLocaleString('en-US')} ms</time></li>)}
           </ol>
-          {!trace.length && <p className="trace-hint">Submit the form to see each step here.</p>}
+          {!trace.length && <p className="trace-hint">Try the signup to see each step here.</p>}
         </section>
       </div>
       <footer><span><i />Statecheck <b>/</b> Interaction lab</span><span>{inBrowser ? 'Works offline after load' : 'Same-origin HTTP'}</span></footer>

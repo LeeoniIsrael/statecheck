@@ -264,3 +264,53 @@ footer i { width: 5px; height: 5px; border-radius: 1px; background: var(--orange
   .feedback { padding-block: 8px; }
   .primary { margin-bottom: 9px; }
 }
+
+/* The release check is a portable field note, separate from the live sandbox. */
+.hero .hero-handoff, .compare-next { color: #ffd0b7; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+.hero .hero-handoff:hover, .compare-next:hover { color: #fff4ec; }
+.compare-next { display: inline-block; margin-top: 12px; font-size: 14px; }
+.release-sheet { margin-top: 24px; border: 1px solid #565747; border-radius: 12px; overflow: clip; background: #24251f; }
+.release-bar { display: flex; align-items: center; gap: 14px; justify-content: space-between; padding: 10px 22px; background: #30332a; color: #d0d8c2; border-bottom: 1px solid #4a4c40; font: 10px/1.5 var(--mono); letter-spacing: 1.25px; }
+.release-bar span:first-child { display: inline-flex; align-items: center; gap: 8px; }
+.release-bar i { width: 6px; height: 10px; border: 1px solid currentColor; background: repeating-linear-gradient(to bottom,transparent 0 2px,currentColor 2px 3px); }
+.release-body { display: grid; grid-template-columns: 1.08fr 1fr; }
+.release-rule, .export-pane { padding: clamp(18px, 2.7vw, 34px); min-width: 0; }
+.release-rule .eyebrow { color: #c5d3b7; }
+.release-rule h2 { scroll-margin-block: 18px; width: fit-content; font-size: clamp(29px,3.2vw,45px); font-weight: 580; line-height: 1.05; letter-spacing: -.045em; margin: 10px 0 12px; }
+.release-lead, .export-pane > p { color: #c7c8ba; font-size: 15px; line-height: 1.5; }
+.qa-steps { list-style: none; padding: 0; margin: 22px 0 0; counter-reset: check; }
+.qa-steps li { display: grid; grid-template-columns: 30px 1fr; column-gap: 8px; margin: 13px 0 0; counter-increment: check; align-items: baseline; }
+.qa-steps li::before { content: '0' counter(check); grid-row: span 2; color: #b4c4a4; font: 12px var(--mono); }
+.qa-steps strong { font-size: 16px; font-weight: 610; }
+.qa-steps li span { font-size: 14px; color: #babdae; line-height: 1.42; }
+.export-pane { background: #20221d; border-left: 1px solid #45483c; }
+.file-kicker { display: flex; align-items: center; gap: 8px; color: #c2d2b4; font: 10px/1.4 var(--mono); letter-spacing: 1.1px; }
+.file-kicker span { display: grid; place-items: center; width: 27px; height: 24px; color: #e1e9d8; background: #36432f; border: 1px solid #51634a; border-radius: 3px; }
+.export-pane h3 { font-size: clamp(23px,2.5vw,30px); letter-spacing: -.035em; font-weight: 570; margin: 10px 0 6px; line-height: 1.14; }
+.test-file { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-top: 16px; border: 1px solid #41463a; border-radius: 5px; padding: 9px 11px; font: 12px/1.4 var(--mono); color: #e0e7d6; background: #292c24; }
+.test-file small { font-size: 10px; color: #bbc4b1; }
+.export-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-block: 12px 0; }
+.export-actions button { min-height: 44px; border-radius: 6px; border: 1px solid #59614f; background: transparent; padding: 8px 14px; color: #e0e7d6; font-size: 14px; font-weight: 620; }
+.export-actions button:first-child { background: #d8e5c8; color: #23321f; border-color: #d8e5c8; }
+.export-actions button:hover { filter: brightness(1.12); }
+.export-pane .copy-notice { font-size: 13px; color: #c6d6b8; }
+.copy-notice:not(:empty) { margin-top: 8px; }
+.export-pane details { margin-top: 13px; border-top: 1px solid #45483c; padding-top: 6px; color: #d6d8cc; font-size: 14px; }
+.export-pane summary { padding: 10px 0; cursor: pointer; font-weight: 580; }
+.adapt { margin-block: 12px; }
+.adapt dt, .source-label { font-weight: 620; }
+.adapt dd { margin: 2px 0 8px; color: #c3c8b9; overflow-wrap: anywhere; }
+.export-pane textarea { display: block; width: 100%; max-width: 100%; margin: 5px 0 10px; border: 1px solid #5c6554; border-radius: 4px; padding: 8px; resize: vertical; background: #181b16; color: #e3e9da; font: 12px/1.55 var(--mono); }
+.export-pane details a { color: #dfebd4; text-underline-offset: 3px; }
+.coverage { padding: 13px 22px; border-top: 1px solid #45483c; color: #bfc2b4; font-size: 13px; }
+.coverage strong { margin-right: 7px; color: #dfe2d4; font-weight: 620; }
+@media (max-width: 700px) {
+  .release-sheet { margin-top: 15px; }
+  .release-body { grid-template-columns: minmax(0,1fr); }
+  .release-bar { padding: 9px 14px; font-size: 9px; letter-spacing: 1px; }
+  .export-pane { border-left: 0; border-top: 1px solid #45483c; }
+  .release-rule, .export-pane { padding: 18px 16px; }
+  .release-lead, .export-pane > p { font-size: 14px; }
+  .qa-steps { margin-top: 15px; }
+  .coverage { padding: 12px 16px; }
+}

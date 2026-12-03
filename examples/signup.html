@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Statecheck local signup fixture</title>
+<main><h1>Workspace signup</h1>
+<p>Local test fixture. Use invented values only; no accounts are created.</p>
+<form>
+<label>Name <input name="name" required autocomplete="off"></label>
+<label>Email <input name="email" type="email" required autocomplete="off"></label>
+<button type="submit">Create workspace</button>
+<p role="alert"></p></form><h2 hidden>Workspace ready</h2></main>
+<script>
+const form = document.querySelector('form')
+form.addEventListener('submit', async event => {
+  event.preventDefault()
+  const submit = form.querySelector('button')
+  submit.disabled = true
+  try {
+    const response = await fetch('/api/signup', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(Object.fromEntries(new FormData(form))),
+    })
+    if (response.status === 201) {
+      form.hidden = true
+      document.querySelector('h2').hidden = false
+    } else {
+      const body = await response.json()
+      form.querySelector('[role=alert]').textContent = body.error
+    }
+  } catch {
+    form.querySelector('[role=alert]').textContent = 'Request interrupted.'
+  } finally {
+    submit.disabled = false
+  }
+})
+</script>
+</html>

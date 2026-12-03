@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { ReleaseCheck } from './ReleaseCheck'
 import { Icon } from './Icon'
 import { SignalPlot } from './SignalPlot'
 import { identities, scenarios, type Scenario, type Identity, type Phase, type RunSignup } from './simulation'
@@ -104,9 +105,9 @@ export function Simulator({ runtime, runSignup }: SimulatorProps) {
     </div></header>
     <main className="wrap" id="simulator">
       <div className="hero">
-        <div className="hero-copy"><div className="eyebrow"><span />The signup recovery test</div>
-          <h1>Should one error erase<br />your <span>whole form?</span></h1>
-          <p>Fail a sample signup. Compare starting over with a one-click retry that keeps your details.</p>
+        <div className="hero-copy"><div className="eyebrow"><span />Release check 01 · Forms</div>
+          <h1>Don’t make people<br /><span>fill it out twice.</span></h1>
+          <p>A job application shouldn’t lose your answers because Submit failed. Try that failure on a sample signup, then <a className="hero-handoff" href="#release-check">get the checklist and test</a>.</p>
         </div>
         <div className="plot"><SignalPlot scenario={scenario} /><span className="plot-label"><i />Response profile <b>/</b> {mode.short}</span></div>
       </div>
@@ -156,6 +157,7 @@ export function Simulator({ runtime, runSignup }: SimulatorProps) {
                 <small>{didReject ? `${profile.name} · ${profile.email}` : 'Same name and email, ready to retry.'}</small>
               </div>
             </div>
+            {phase === 'success' && didReject && <a className="compare-next" href="#release-check">Use this check on your form ↓</a>}
           </section>}
         </section>
         <section className="controls panel" aria-labelledby="mode-heading">
@@ -184,6 +186,7 @@ export function Simulator({ runtime, runSignup }: SimulatorProps) {
           {!trace.length && <p className="trace-hint">Run the demo to see its requests and responses.</p>}
         </section>
       </div>
+      <ReleaseCheck />
       <footer><span><i />Statecheck <b>/</b> Interaction lab</span><span>{inBrowser ? 'Works offline after load' : 'Same-origin HTTP'}</span></footer>
     </main>
     <noscript>Enable JavaScript to run the signup simulator.</noscript>

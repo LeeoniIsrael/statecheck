@@ -10,6 +10,15 @@ Statecheck is a signup simulator for product designers, engineers, and QA teams 
 
 Press **Make the demo fail** with the sample profile already filled in. The first try is set to fail on purpose. The form keeps the name and email, explains what happened, and offers **Retry signup**. Press Enter to finish with the same details. The comparison shows what a reset would cost: two fields to re-enter, versus zero in this demo. The live form and request trace show the rejection and the successful retry with elapsed times. Switch to **Slow response** to see the three-second wait, or run **Normal success** for a 350 ms baseline.
 
+
+## Take the release check into your own project
+
+A form can show a perfectly good error message while silently erasing someone's work. In the release check, designers and QA get three manual steps; engineers can copy or download the same acceptance rule as a Playwright test. On a job application, substitute a longer invented answer for the sample field and check it survives too.
+
+The [actual exported test](examples/signup-recovery.spec.ts) runs against a separate [local two-field fixture](examples/signup.html), not against the public simulator or a production site. The browser preview, clipboard and .spec.ts download all use the exact same source file. With dependencies and a Playwright Chromium installed, run `npm run test:handoff` from this repository. Its test-only server listens on loopback and has no signup backend.
+
+To adapt it, point `formURL` to your local page; change the mocked POST path and JSON shapes, accessible labels/button name, error alert and success heading to match your form. The fixture contract is **POST /api/signup**, first 409 with an error message, then 201 with `{ created: true }`; both requests must carry the same synthetic name and email. It blocks off-origin requests and non-mocked writes. This tests a failed submit and retry in the same page, not server-side duplicate prevention, persistence across refreshes, or privacy rules for sensitive fields.
+
 ## Two ways to run the same flow
 
 | Edition | What happens when you submit |
@@ -46,8 +55,9 @@ npm run build
 npm run build:pages
 npx playwright install chromium --only-shell
 npm run test:browser
+npm run test:handoff
 ```
 
-Nine Vitest cases call the exported server function in TanStack’s request context through the Start Vite plugin. Eight Playwright tests exercise both builds at desktop and phone sizes, including keyboard retry, pending reset, and reduced motion. The browser edition completes all three scenarios offline. The HTTP edition checks actual response codes and recovery from a dropped connection. Set `CHROMIUM_PATH` to use a compatible installed Chromium and `SCREENSHOT_DIR` to capture every state. [Start 1.170.0 release](https://github.com/TanStack/router/releases/tag/@tanstack%2Freact-start@1.170.0) · [Testing guide](https://tanstack.com/start/latest/docs/framework/react/guide/testing)
+Nine Vitest cases call the exported server function in TanStack’s request context through the Start Vite plugin. Twelve Playwright cases exercise both builds at desktop and phone sizes, including keyboard retry, pending reset, and reduced motion. The browser edition completes all three scenarios offline. The HTTP edition checks actual response codes and recovery from a dropped connection. Set `CHROMIUM_PATH` to use a compatible installed Chromium and `SCREENSHOT_DIR` to capture every state. [Start 1.170.0 release](https://github.com/TanStack/router/releases/tag/@tanstack%2Freact-start@1.170.0) · [Testing guide](https://tanstack.com/start/latest/docs/framework/react/guide/testing)
 
-Captured in Chromium 158 at 1440 × 960 and a touch-enabled 390 × 844 viewport. Physical devices, Safari, Firefox, and assistive-technology speech output remain unverified. [Browser demo on a phone](docs/screenshots/pages-mobile-ready.png) · [Slow response](docs/screenshots/pages-mobile-pending.png) · [Keyboard recovery](docs/screenshots/pages-desktop-recovered.png) · [HTTP rejection](docs/screenshots/mobile-rejected.png)
+The current rejection screenshot was captured in Chromium 156 at 1440 × 960. These earlier reference captures also show the phone flow: Physical devices, Safari, Firefox, and assistive-technology speech output remain unverified. [Browser demo on a phone](docs/screenshots/pages-mobile-ready.png) · [Slow response](docs/screenshots/pages-mobile-pending.png) · [Keyboard recovery](docs/screenshots/pages-desktop-recovered.png) · [HTTP rejection](docs/screenshots/mobile-rejected.png)

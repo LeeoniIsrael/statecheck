@@ -9,7 +9,7 @@ export const Route = createRootRoute({
       { name: 'viewport', content: 'width=device-width, initial-scale=1' },
       { name: 'theme-color', content: '#151615' },
       { title: 'Statecheck | The signup recovery test' },
-      { name: 'description', content: 'Explore success, delay and recovery in a signup flow with synthetic identities.' },
+      { name: 'description', content: 'Test whether a failed signup keeps the draft. Try the recovery, then take a manual release check and a Playwright regression test.' },
     ],
     links: [{ rel: 'stylesheet', href: stylesheet }, { rel: 'icon', href: '/mark.svg', type: 'image/svg+xml' }],
   }),

@@ -1,5 +1,5 @@
 export const scenarios = [
-  { id: 'reject', label: 'Server rejection', short: 'Reject', description: 'Reject the first try, then accept the retry.', prompt: 'The first try will fail on purpose. Then you can retry.', timing: '350 ms', icon: 'reject' },
+  { id: 'reject', label: 'Server rejection', short: 'Reject', description: 'Reject the first try, then accept the retry.', prompt: 'The first try will fail on purpose.', timing: '350 ms', icon: 'reject' },
   { id: 'normal', label: 'Normal success', short: 'Normal', description: 'Accept the signup on the first try.', prompt: 'This signup will succeed on the first try.', timing: '350 ms', icon: 'check' },
   { id: 'slow', label: 'Slow response', short: 'Slow', description: 'Wait three seconds before accepting.', prompt: 'This signup will take about three seconds.', timing: '3 s', icon: 'clock' },
 ] as const

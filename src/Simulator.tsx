@@ -5,7 +5,7 @@ import { identities, scenarios, type Scenario, type Identity, type Phase, type R
 
 type Trace = { at: number; label: string; code?: 201 | 409; tone: 'neutral' | 'good' | 'warn' | 'bad' }
 const badge: Record<Phase, string> = { idle: 'Ready', pending: 'Pending', rejected: 'Rejected', failed: 'Interrupted', success: 'Success' }
-const action: Record<Phase, string> = { idle: 'Try demo signup', pending: 'Trying signup…', rejected: 'Retry signup', failed: 'Retry signup', success: 'Start over' }
+const action: Record<Phase, string> = { idle: 'Run demo signup', pending: 'Trying signup…', rejected: 'Retry signup', failed: 'Retry signup', success: 'Start over' }
 
 function PaperStack() {
   return <div className="paper-stack" aria-hidden="true"><i /><i /><i><b /></i></div>
@@ -29,6 +29,9 @@ export function Simulator({ runtime, runSignup }: SimulatorProps) {
   const wasRejected = useRef(false)
   const primary = useRef<HTMLButtonElement>(null)
   const pending = phase === 'pending'
+  const difficulty = scenario === 'reject'
+  const didReject = trace.some(entry => entry.code === 409)
+  const buttonLabel = phase === 'idle' && difficulty ? 'Make the demo fail' : action[phase]
   const mode = scenarios.find(item => item.id === scenario)!
   const profile = identities[identity]
 
@@ -88,7 +91,7 @@ export function Simulator({ runtime, runSignup }: SimulatorProps) {
   const statusMessage = {
     idle: mode.prompt,
     pending: scenario === 'slow' ? waiting + ' This takes about 3 seconds.' : waiting,
-    rejected: `Signup rejected as planned. ${profile.name}’s details are still here for the retry.`,
+    rejected: `Signup failed as planned. ${profile.name}’s name and email are still here. Retry without starting over.`,
     failed: inBrowser ? 'The simulation was interrupted. You can retry with this profile.' : 'The server did not respond. Your details are ready to retry.',
     success: wasRejected.current ? 'The retry used the same name and email. Nothing had to be entered again.' : 'The sample signup was accepted. No real account was created.',
   }[phase]
@@ -97,24 +100,24 @@ export function Simulator({ runtime, runSignup }: SimulatorProps) {
     <a className="skip" href="#simulator">Skip to simulator</a>
     <header className="mast"><div className="wrap mast-inner">
       <div className="wordmark"><span className="logo-mark"><Icon name="trace" size={22} /></span>Statecheck</div>
-      <span className="synthetic"><i />Synthetic data only</span>
+      <span className="synthetic"><i />Demo · No real accounts</span>
     </div></header>
     <main className="wrap" id="simulator">
       <div className="hero">
-        <div className="hero-copy"><div className="eyebrow"><span />Interactive signup demo</div>
-          <h1>What if signup fails<span>?</span></h1>
-          <p>Try the signup below with a sample profile. No real account is created.</p>
+        <div className="hero-copy"><div className="eyebrow"><span />The signup recovery test</div>
+          <h1>Should one error erase<br />your <span>whole form?</span></h1>
+          <p>Fail a sample signup. Compare starting over with a one-click retry that keeps your details.</p>
         </div>
         <div className="plot"><SignalPlot scenario={scenario} /><span className="plot-label"><i />Response profile <b>/</b> {mode.short}</span></div>
       </div>
       <div className="workbench">
         <section className="preview panel" aria-labelledby="preview-heading">
-          <div className="panel-head"><h2 id="preview-heading"><Icon name="window" />Signup demo</h2><span className={'state-pill ' + phase}><i />{badge[phase]}</span></div>
+          <div className="panel-head"><h2 id="preview-heading"><Icon name="window" />Try the demo</h2><span className={'state-pill ' + phase}><i />{badge[phase]}</span></div>
           <div className={'stage ' + phase} data-speed={scenario === 'slow' ? 'slow' : 'normal'}>
             <div className="signup">
               <div className="art-wrap"><PaperStack /></div>
-              <FolioBrand />
-              <h3>{phase === 'success' ? 'Demo signup complete.' : 'Create a workspace'}</h3>
+              <div className="sample-brand"><FolioBrand /><span>Sample app</span></div>
+              <h3>{phase === 'success' ? 'Demo signup complete.' : 'Workspace signup'}</h3>
               {phase === 'success' && <p className="card-intro">{profile.name}’s demo workspace is ready.</p>}
               <form onSubmit={submit}>
                 {phase !== 'success' && <div className="fields">
@@ -131,15 +134,32 @@ export function Simulator({ runtime, runSignup }: SimulatorProps) {
                   {phase !== 'idle' && <Icon name={phase === 'success' ? 'check' : pending ? 'clock' : 'reject'} size={17} />}<span>{statusMessage}</span>
                 </div>
                 <button id="try-signup" ref={primary} className="primary" type="submit" disabled={!ready} aria-disabled={pending || !ready}>
-                  {action[phase]}{pending ? <span aria-hidden="true" className="spinner" /> : <Icon name={phase === 'success' || phase === 'rejected' || phase === 'failed' ? 'reset' : 'arrow'} size={18} />}
+                  {buttonLabel}{pending ? <span aria-hidden="true" className="spinner" /> : <Icon name={phase === 'success' || phase === 'rejected' || phase === 'failed' ? 'reset' : 'arrow'} size={18} />}
                 </button>
               </form>
-              <p className="privacy"><Icon name="shield" size={14} />No email is collected or sent.</p>
+              <p className="privacy"><Icon name="shield" size={14} />No real account is created. No email is sent.</p>
             </div>
           </div>
+          {difficulty && <section className="comparison" aria-labelledby="compare-heading">
+            <div className="compare-title"><p className="eyebrow"><span />The difference</p>
+              <h3 id="compare-heading">{didReject ? 'Same failed request. Different outcomes.' : 'What happens to the draft?'}</h3>
+            </div>
+            <div className="compare-pair">
+              <div className={'compare-case lost' + (didReject ? ' resolved' : '')}>
+                <p><i aria-hidden="true">−</i>Form that resets</p>
+                <strong>{didReject ? '2 fields to re-enter' : 'Starts over'}</strong>
+                <small>{didReject ? 'Name and email would be blank.' : 'A rejection would clear both fields.'}</small>
+              </div>
+              <div className={'compare-case kept' + (didReject ? ' resolved' : '')}>
+                <p><i aria-hidden="true">+</i>This demo</p>
+                <strong>{didReject ? '0 fields to re-enter' : 'Keeps the draft'}</strong>
+                <small>{didReject ? `${profile.name} · ${profile.email}` : 'Same name and email, ready to retry.'}</small>
+              </div>
+            </div>
+          </section>}
         </section>
         <section className="controls panel" aria-labelledby="mode-heading">
-          <div className="panel-head"><h2 id="mode-heading"><Icon name="sliders" />Change the response</h2>
+          <div className="panel-head"><h2 id="mode-heading"><Icon name="sliders" />Other test conditions</h2>
             <span className="runtime-label">{inBrowser ? 'Browser simulation' : 'Local HTTP'}</span></div>
           <fieldset className="options"><legend className="sr-only">Choose a simulated server response</legend>
             {scenarios.map(item => <label className={'option ' + item.id} key={item.id}>
@@ -161,7 +181,7 @@ export function Simulator({ runtime, runSignup }: SimulatorProps) {
           <ol className="events"><li><i /><span>Simulator ready</span><time>0 ms</time></li>
             {trace.map((event, index) => <li className={event.tone} key={index}><i /><span>{event.label}</span>{event.code && <code>{inBrowser ? 'Sim ' : ''}{event.code}</code>}<time>{event.at.toLocaleString('en-US')} ms</time></li>)}
           </ol>
-          {!trace.length && <p className="trace-hint">Try the signup to see each step here.</p>}
+          {!trace.length && <p className="trace-hint">Run the demo to see its requests and responses.</p>}
         </section>
       </div>
       <footer><span><i />Statecheck <b>/</b> Interaction lab</span><span>{inBrowser ? 'Works offline after load' : 'Same-origin HTTP'}</span></footer>

@@ -8,7 +8,7 @@ Statecheck is a signup simulator for product designers, engineers, and QA teams 
 
 ## Try the rejection first
 
-Press **Try demo signup** with the sample profile already filled in. The first try is set to fail on purpose. The form keeps the name and email, explains what happened, and offers **Retry signup**. Press Enter to finish with the same details. The trace shows the rejection and the successful retry with elapsed times. Switch to **Slow response** to see the three-second wait, or run **Normal success** for a 350 ms baseline.
+Press **Make the demo fail** with the sample profile already filled in. The first try is set to fail on purpose. The form keeps the name and email, explains what happened, and offers **Retry signup**. Press Enter to finish with the same details. The comparison shows what a reset would cost: two fields to re-enter, versus zero in this demo. The live form and request trace show the rejection and the successful retry with elapsed times. Switch to **Slow response** to see the three-second wait, or run **Normal success** for a 350 ms baseline.
 
 ## Two ways to run the same flow
 

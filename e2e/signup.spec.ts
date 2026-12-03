@@ -24,10 +24,11 @@ test('runs all three modes, preserves the fixture, and recovers by keyboard', as
   }
 
   await page.goto('./')
-  const create = page.getByRole('button', { name: 'Try demo signup' })
+  const create = page.locator('#try-signup')
+  await expect(create).toHaveAccessibleName('Make the demo fail')
   await expect(create).toBeEnabled()
   await page.evaluate(() => document.fonts.ready)
-  await expect(page.getByRole('heading', { name: 'What if signup fails?' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: /Should one error erase.*your whole form/ })).toBeVisible()
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
   await expect(page.getByText(browserOnly ? 'Browser simulation' : 'Local HTTP', { exact: true })).toBeVisible()
   await expect(page.getByText(/No real account is created/)).toBeInViewport()
@@ -53,7 +54,9 @@ test('runs all three modes, preserves the fixture, and recovers by keyboard', as
   await page.keyboard.press('Enter')
   const retry = page.getByRole('button', { name: 'Retry signup' })
   await expect(retry).toBeFocused()
-  await expect(page.getByRole('status')).toContainText('Robin Park’s details are still here')
+  await expect(page.getByText('2 fields to re-enter', {exact:true})).toBeVisible()
+  await expect(page.getByText('0 fields to re-enter', {exact:true})).toBeVisible()
+  await expect(page.getByRole('status')).toContainText('Robin Park’s name and email are still here')
   await expect(page.getByLabel('Sample profile')).toHaveAccessibleDescription('Sample email: robin@example.invalid')
   await screenshot('rejected')
   await page.keyboard.press('Enter')
@@ -109,13 +112,15 @@ test('runs all three modes, preserves the fixture, and recovers by keyboard', as
 
 test('reset discards pending work and the next run can finish', async ({ page }, info) => {
   await page.goto('./')
-  const create = page.getByRole('button', { name: 'Try demo signup' })
+  const create = page.locator('#try-signup')
+  await expect(create).toHaveAccessibleName('Make the demo fail')
   await expect(create).toBeEnabled()
   await page.getByText('Slow response', { exact: true }).click()
   await create.click()
   await page.getByRole('button', { name: 'Reset', exact: true }).click()
   await expect(create).toBeFocused()
   await expect(page.getByText('Request sent', { exact: true })).toHaveCount(0)
+  await expect(page.getByText('2 fields to re-enter')).toHaveCount(0)
   await page.getByText('Normal success', { exact: true }).click()
   if (info.project.name.startsWith('pages-')) {
     // Let the cancelled three-second timer expire. Its result cannot replace the current run.
@@ -141,6 +146,7 @@ test('reset discards pending work and the next run can finish', async ({ page },
   await create.click()
   await expect(page.getByRole('button', { name: 'Retry signup' })).toBeFocused()
   await expect(profile).toHaveValue('jules')
+  await expect(page.locator('.compare-case.kept small')).toHaveText('Jules Lin · jules@example.invalid')
   await expect(profile).toHaveAccessibleDescription('Sample email: jules@example.invalid')
   await page.keyboard.press('Enter')
   await expect(page.getByText('Jules Lin’s demo workspace is ready.')).toBeVisible()
